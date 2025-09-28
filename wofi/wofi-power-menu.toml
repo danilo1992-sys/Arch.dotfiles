@@ -1,0 +1,23 @@
+[wofi]
+path = "/usr/sbin/wofi"
+
+[menu.shutdown]
+  title = "Shutdown"
+
+[menu.reboot]
+  title = "Reboot"
+
+[menu.suspend]
+  title = "Suspend"
+  enabled = "true"
+
+[menu.hibernate]
+  title = "Hinernate"
+
+[menu.logout]
+ title = "Logout"
+ requires_confimation = "true
+
+[menu.lock-screen]
+ title = "Lock"
+ 
