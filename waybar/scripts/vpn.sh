@@ -1,8 +1,9 @@
 #!/bin/bash
 
-if ip link show tun0 &>/dev/null; then
-  IP=$(ip -4 addr show tun0 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')
-  echo "󰈀   ${IP}"
+interface=$(/usr/sbin/ifconfig | grep tun0 | awk '{print $1}' | tr -d ':')
+
+if [ "$interface" = "tun0" ]; then
+  echo "󰈀  $(/usr/sbin/ifconfig tun0 | grep "inet " | awk '{print $2}')"
 else
-  echo "󰈀   Disconect"
+  echo "󰈀  Disconect"
 fi

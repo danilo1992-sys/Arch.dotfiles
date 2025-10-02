@@ -401,7 +401,10 @@ function remove(){
 
 function ct(){
     echo '' > ~/.config/bin/target
+}
 
+function vc(){
+  echo '' > ~/.config/waybar/scripts/vpn
 }
 
 function st(){
@@ -432,12 +435,12 @@ eval "$(starship init zsh)"
 eval "$(zellij setup --generate-auto-start zsh)" 
 source /home/danilo/.cargo/env
 
-if [ -z "$ZELLIJ" ]; then 
-	case "$TERM" in 
-		foot) 
-	exec zellij
-	;;
-   esac
+if [ -z "$ZELLIJ"  ]; then
+  case "$TERM" in 
+    foot | foot-extra)
+      exec zellij
+      ;;
+  esac 
 fi
 
 plugins=(

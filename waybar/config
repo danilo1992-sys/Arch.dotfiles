@@ -85,7 +85,7 @@
     "custom/vpn": {
       "format": "{}",
       "exec": "~/.config/waybar/scripts/vpn.sh",
-      "inteval": 1,
+      "interval": 1,
       "tooltip": "false"
     },
     "wireplumber": {
