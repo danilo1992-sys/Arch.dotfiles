@@ -56,112 +56,96 @@ arch_ascii() {
 
 Instalar_Programas_con_pacman() {
   echo -e "${cyan}[-] Instalando Programas con pacman${reset}"
-  progrmas_a_instalar=(
-    "btop"
-    "git"
-    "foot"
-    "hyprland"
-    "hyprpaper"
-    "hypridle"
-    "hyprlock"
-    "ranger-git"
-    "waybar"
-    "wofi"
-    "wofi-power-menu"
-    "zellij"
-    "base-devel"
-    "procps-ng"
-    "curl"
-    "file"
-    "wget"
-    "zsh"
+  local progrmas_a_instalar=(
+    "btop" "git" "foot" "hyprland" "hyprpaper" "hypridle" 
+    "hyprlock" "waybar" "wofi" "zellij" "base-devel" 
+    "procps-ng" "curl" "file" "wget" "zsh"
   )
 
-  sudo pacman -S --noconfim --needed "$progrmas_a_instalar"
+  # Error corregido: --noconfirm y expansión del array [@]
+  sudo pacman -S --noconfirm --needed "${progrmas_a_instalar[@]}"
+  
   if [ $? -eq 0 ]; then
-    echo -e "  ${green}Programas instalados de forma satifactoria ${reset}"
+    echo -e " ✅ ${green}Programas instalados de forma satisfactoria${reset}"
   else 
-    echo -e "  ${red}Error: Pacman no pudo compleatar la operacion ${reset}"
+    echo -e " ❌ ${red}Error: Pacman no pudo completar la operación${reset}"
+  fi
 }
 
 Instalar_Programas_con_brew(){
-   echo -e "${cyan}[-] Instalando Brew${reset}"
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> ~/.zshrc 
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-   echo -e "${cyan}[-] Instalando Programas con brew${reset}"
-  progrmas_a_instalar=(
-    "lazydocker"
-    "lazygit"
-    "neovim"
-    "lsd"
-    "rustcat"
-    "starship"
-    "zsh-autosuggestions"
-    "zsh-syntax-highlighting"
-    "zsh-completions"
-    )
-  if [ $progrmas_a_instalar[@] -gt 0 ]; then
-    echo -e "${blue}[-] Instalando Paquetes ${reset}"
-    brew install --formula "${progrmas_a_instalar[@]}" || true 
+  echo -e "${cyan}[-] Instalando Brew${reset}"
+  if ! command -v brew &> /dev/null; then
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
   fi
-
+  
+  echo -e "${cyan}[-] Instalando Programas con brew${reset}"
+  local progrmas_a_instalar=(
+    "lazydocker" "lazygit" "neovim" "lsd" "rustcat" 
+    "starship" "zsh-autosuggestions" "zsh-syntax-highlighting" "zsh-completions"
+  )
+  
+  if [ ${#progrmas_a_instalar[@]} -gt 0 ]; then
+    echo -e "${blue}[-] Instalando Paquetes Brew${reset}"
+    brew install --formula "${progrmas_a_instalar[@]}"
+  fi
 }
 
 Instalar_Programas_con_yay(){
-  echo -e "${green}[-] Instalando yay ${reset}"
-  git clone https://aur.archlinux.org/yay.git &&
-  cd yay &&
-  makepkg -si &&
-  yay --version 
- echo -e "${cyan}[-] Instalando Programas con yay${reset}"
-  progrmas_a_instalar=(
-    "google-chrome"
-    "wlogout"
-    )
-    yay -S --noconfim --needed "${progrmas_a_instalar}"
-       if [ $? -eq 0 ]; then
-    echo -e "  ${green}Programas instalados de forma satifactoria ${reset}"
-  else 
-    echo -e "  ${red}Error: Pacman no pudo compleatar la operacion ${reset}"
-  }
-
-Clonando_repostitorio(){
-   echo -e "${cyan}[-] Instalando configuraciones y configurando zsh ${reset}"
-  carpeta="${HOME}/.config"
-  if [ ! -d "$carpeta" ]; then
-    echo -e " ${yellow}[*] La caperta no $carpeta exite${reset}"
-    mkdir $carpeta
-    echo -e "${green} Carpeta Creada ${reset}"
-  else 
-    echo -e "${green} La carpeta ya existe ${reset}"
+  echo -e "${green}[-] Instalando yay${reset}"
+  if ! command -v yay &> /dev/null; then
+      git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si --noconfirm && cd .. && rm -rf yay
   fi
 
-  cd ${HOME} &&
-  git clone https://github.com/danilo1992-sys/Arch.dotfiles.git &&
-  mv Arch.dotfiles/* ${HOME}/.config &&
-  mv ${HOME}/.config/.zshrc ${HOME} && 
-  sh -c "$(wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -O -)" &&
-  chsh -s /bin/zsh 
+  echo -e "${cyan}[-] Instalando Programas con yay${reset}"
+  local progrmas_a_instalar=("google-chrome" "wlogout")
+  
+  yay -S --noconfirm --needed "${progrmas_a_instalar[@]}"
+  
+  if [ $? -eq 0 ]; then
+    echo -e " ✅ ${green}Programas AUR instalados correctamente${reset}"
+  else 
+    echo -e " ❌ ${red}Error en yay${reset}"
+  fi
 }
 
-blackArch(){
-  curl -O https://blackarch.org/strap.sh &&
-  chmod +x strap.sh &&
-  sudo ./strap.sh &&
-  sudo pacman -Syu
+Clonando_repostitorio(){
+  echo -e "${cyan}[-] Configurando dotfiles y zsh${reset}"
+  local carpeta="${HOME}/.config"
+  
+  if [ ! -d "$carpeta" ]; then
+    mkdir -p "$carpeta"
+    echo -e "${green}Carpeta Creada${reset}"
+  fi
+
+  cd "${HOME}" || exit
+  git clone https://github.com/danilo1992-sys/Arch.dotfiles.git
+  cp -r Arch.dotfiles/* "${HOME}/.config/"
+  [ -f "${HOME}/.config/.zshrc" ] && mv "${HOME}/.config/.zshrc" "${HOME}/"
+  
+  # Instalación de Oh My Zsh
+  if [ ! -d "${HOME}/.oh-my-zsh" ]; then
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+  fi
+  sudo chsh -s /bin/zsh "$USER"
 }
 
 symblink(){
-  echo -e "${green}[-] Confiuracon los linls simbolicos ${reset}"
-  sudo ln -s ${HOME}/.config/foot /root/.config/foot &&
-  sudo ln -s ${HOME}/.config/starship /root/.config/starship &&
-  sudo ln -s ${HOME}/.config/lazydocker /root/.config/lazydocker &&
-  sudo ln -s ${HOME}/.config/lazygit /root/.config/lazygit &&
-  sudo ln -s ${HOME}/.config/nvim /root/.config/nvim &&
-  sudo ln -s ${HOME}/.config/starship.toml /root/.config/starship.toml &&
+  echo -e "${green}[-] Configurando links simbólicos para root${reset}"
+  # Se asegura de que la carpeta de config de root exista
+  sudo mkdir -p /root/.config
+  
+  local configs=("foot" "starship" "lazydocker" "lazygit" "nvim")
+  for conf in "${configs[@]}"; do
+    if [ -d "${HOME}/.config/$conf" ]; then
+        sudo ln -sf "${HOME}/.config/$conf" "/root/.config/$conf"
+    fi
+  done
+  # Archivo específico
+  [ -f "${HOME}/.config/starship.toml" ] && sudo ln -sf "${HOME}/.config/starship.toml" "/root/.config/starship.toml"
 }
 
+# Ejecución
 arch_ascii
 Instalar_Programas_con_pacman
 Instalar_Programas_con_brew
@@ -169,4 +153,5 @@ Instalar_Programas_con_yay
 Clonando_repostitorio
 symblink
 
+echo -e "${green}--- Proceso Finalizado ---${reset}"
 
